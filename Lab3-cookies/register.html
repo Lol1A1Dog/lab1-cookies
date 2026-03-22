@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Laborator 3 - Înregistrare</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="light">
+<div class="container">
+
+    <nav>
+        <a href="index.html">Acasă</a>
+        <a href="login.html">Autentificare</a>
+        <a href="register.html">Înregistrare</a>
+    </nav>
+
+    <h1>Înregistrare</h1>
+
+    <div id="mesaj"></div>
+
+    <div class="card" style="max-width: 420px;">
+        <div class="form-group">
+            <label for="username">Username (minim 3 caractere)</label>
+            <input type="text" id="username" placeholder="Alegeți un username">
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="exemplu@email.com">
+        </div>
+
+        <div class="form-group">
+            <label for="password">Parolă (minim 6 caractere)</label>
+            <input type="password" id="password" placeholder="Alegeți o parolă">
+        </div>
+
+        <div class="form-group">
+            <label for="confirm-password">Confirmați parola</label>
+            <input type="password" id="confirm-password" placeholder="Repetați parola">
+        </div>
+
+        <button class="btn-primary" onclick="register()">Înregistrează-te</button>
+
+        <p class="mt">Ai deja cont? <a href="login.html">Autentifică-te</a></p>
+    </div>
+
+</div>
+
+<script src="js/cookies.js"></script>
+<script src="js/storage.js"></script>
+<script>
+    // Aplicăm tema
+    document.body.className = CookieManager.get('theme') || 'light';
+
+    function register() {
+        const username        = document.getElementById('username').value.trim();
+        const email           = document.getElementById('email').value.trim();
+        const password        = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirm-password').value;
+        const mesaj           = document.getElementById('mesaj');
+
+        // Validări
+        if (!username || !email || !password || !confirmPassword) {
+            mesaj.innerHTML = '<div class="alert-error">Toate câmpurile sunt obligatorii!</div>';
+            return;
+        }
+
+        if (username.length < 3) {
+            mesaj.innerHTML = '<div class="alert-error">Username-ul trebuie să aibă minim 3 caractere!</div>';
+            return;
+        }
+
+        // Validare format email simplu
+        if (!email.includes('@') || !email.includes('.')) {
+            mesaj.innerHTML = '<div class="alert-error">Adresa de email nu este validă!</div>';
+            return;
+        }
+
+        if (password.length < 6) {
+            mesaj.innerHTML = '<div class="alert-error">Parola trebuie să aibă minim 6 caractere!</div>';
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            mesaj.innerHTML = '<div class="alert-error">Parolele nu coincid!</div>';
+            return;
+        }
+
+        const users = StorageManager.getLocal('users') || [];
+
+        // Verificăm dacă username-ul este unic
+        if (users.find(u => u.username === username)) {
+            mesaj.innerHTML = '<div class="alert-error">Acest username este deja folosit!</div>';
+            return;
+        }
+
+        // Verificăm dacă email-ul este unic
+        if (users.find(u => u.email === email)) {
+            mesaj.innerHTML = '<div class="alert-error">Această adresă de email este deja folosită!</div>';
+            return;
+        }
+
+        // Adăugăm utilizatorul nou
+        const newUser = {
+            id:       users.length + 1,
+            username: username,
+            password: password,
+            email:    email
+        };
+        users.push(newUser);
+        StorageManager.setLocal('users', users);
+
+        mesaj.innerHTML = '<div class="alert-success">✔ Cont creat cu succes! Redirecționare spre login...</div>';
+
+        setTimeout(function() {
+            window.location.href = 'login.html';
+        }, 1500);
+    }
+</script>
+</body>
+</html>

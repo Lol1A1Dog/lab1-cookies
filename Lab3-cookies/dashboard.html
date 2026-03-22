@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Laborator 3 - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="light">
+<div class="container">
+
+    <nav>
+        <a href="index.html">Acasă</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="cart.html">Coș de Cumpărături</a>
+        <a href="#" onclick="deconecteaza()">Deconectare</a>
+    </nav>
+
+    <h1>Dashboard</h1>
+
+    <div class="card">
+        <h2 style="border: none; margin-top: 0;">Informații Sesiune</h2>
+        <table>
+            <tbody>
+                <tr><td><strong>ID Sesiune</strong></td><td id="session-id">-</td></tr>
+                <tr><td><strong>Username</strong></td><td id="session-username">-</td></tr>
+                <tr><td><strong>Email</strong></td><td id="session-email">-</td></tr>
+                <tr><td><strong>Ora autentificării</strong></td><td id="session-login-time">-</td></tr>
+                <tr><td><strong>Durata sesiunii</strong></td><td id="session-duration">-</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2>Date brute din sessionStorage (debug)</h2>
+    <pre id="raw-session">-</pre>
+
+    <h2>Experiment - sessionStorage per tab</h2>
+    <p>Deschide pagina într-un tab nou și observă că sessionStorage este separat per tab!</p>
+    <a href="dashboard.html" target="_blank" class="btn btn-secondary" style="display: inline-block; text-decoration: none;">
+        Deschide într-un tab nou
+    </a>
+
+</div>
+
+<script src="js/cookies.js"></script>
+<script src="js/storage.js"></script>
+<script>
+    // Aplicăm tema
+    document.body.className = CookieManager.get('theme') || 'light';
+
+    // Verificăm autentificarea
+    const sesiune = StorageManager.getSession('session');
+    if (!sesiune) {
+        window.location.href = 'login.html';
+    }
+
+    // Afișăm informațiile sesiunii
+    document.getElementById('session-id').textContent       = sesiune.sessionId;
+    document.getElementById('session-username').textContent = sesiune.username;
+    document.getElementById('session-email').textContent    = sesiune.email;
+
+    const loginTime = new Date(sesiune.loginTime);
+    document.getElementById('session-login-time').textContent = loginTime.toLocaleString('ro-RO');
+
+    // Afișăm datele brute
+    document.getElementById('raw-session').textContent = JSON.stringify(sesiune, null, 2);
+
+    // Actualizăm durata sesiunii la fiecare secundă
+    function actualizeazaDurata() {
+        const acum    = new Date();
+        const secunde = Math.floor((acum - loginTime) / 1000);
+        const ore     = Math.floor(secunde / 3600);
+        const minute  = Math.floor((secunde % 3600) / 60);
+        const sec     = secunde % 60;
+        document.getElementById('session-duration').textContent =
+            ore + 'h ' + minute + 'm ' + sec + 's';
+    }
+
+    actualizeazaDurata();
+    setInterval(actualizeazaDurata, 1000);
+
+    function deconecteaza() {
+        StorageManager.clearSession();
+        window.location.href = 'login.html';
+    }
+</script>
+</body>
+</html>

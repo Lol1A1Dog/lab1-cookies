@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Laborator 3 - Coș de Cumpărături</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="light">
+<div class="container">
+
+    <nav>
+        <a href="index.html">Acasă</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="cart.html">Coș de Cumpărături</a>
+        <a href="#" onclick="deconecteaza()">Deconectare</a>
+    </nav>
+
+    <h1>Coș de Cumpărături</h1>
+
+    <!-- Formular adăugare produs -->
+    <div class="card">
+        <h2 style="border: none; margin-top: 0;">Adaugă Produs</h2>
+        <div class="form-group">
+            <label for="produs">Produs</label>
+            <select id="produs">
+                <option value="laptop">Laptop - 2500 RON</option>
+                <option value="telefon">Telefon - 1200 RON</option>
+                <option value="tableta">Tabletă - 800 RON</option>
+                <option value="casti">Căști - 150 RON</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="cantitate">Cantitate (1-10)</label>
+            <input type="number" id="cantitate" value="1" min="1" max="10">
+        </div>
+
+        <button class="btn-primary" onclick="adaugaInCos()">Adaugă în Coș</button>
+    </div>
+
+    <!-- Afișare coș -->
+    <h2>Produsele din Coș</h2>
+
+    <table>
+        <thead>
+            <tr><th>Produs</th><th>Cantitate</th><th>Preț unitar</th><th>Total</th><th>Acțiune</th></tr>
+        </thead>
+        <tbody id="tabel-cos"></tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3"><strong>TOTAL</strong></td>
+                <td colspan="2"><strong id="total">0 RON</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <button class="btn-danger" onclick="golesteCosul()">Golește Coșul</button>
+
+</div>
+
+<script src="js/cookies.js"></script>
+<script src="js/storage.js"></script>
+<script>
+    // Aplicăm tema
+    document.body.className = CookieManager.get('theme') || 'light';
+
+    // Verificăm autentificarea
+    const sesiune = StorageManager.getSession('session');
+    if (!sesiune) {
+        window.location.href = 'login.html';
+    }
+
+    // Lista de produse
+    const products = {
+        laptop:  { name: 'Laptop',  price: 2500 },
+        telefon: { name: 'Telefon', price: 1200 },
+        tableta: { name: 'Tabletă', price: 800  },
+        casti:   { name: 'Căști',   price: 150  }
+    };
+
+    // Obținem coșul din sessionStorage
+    function getCos() {
+        return StorageManager.getSession('cart') || {};
+    }
+
+    // Salvăm coșul în sessionStorage
+    function saveCos(cos) {
+        StorageManager.setSession('cart', cos);
+    }
+
+    // Afișăm coșul
+    function afiseazaCosul() {
+        const cos  = getCos();
+        const tbody = document.getElementById('tabel-cos');
+        const keys  = Object.keys(cos);
+
+        if (keys.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5">Coșul este gol.</td></tr>';
+            document.getElementById('total').textContent = '0 RON';
+            return;
+        }
+
+        let totalGeneral = 0;
+
+        tbody.innerHTML = keys.map(key => {
+            const produs    = products[key];
+            const cantitate = cos[key];
+            const totalRand = produs.price * cantitate;
+            totalGeneral   += totalRand;
+
+            return `
+                <tr>
+                    <td>${produs.name}</td>
+                    <td>${cantitate}</td>
+                    <td>${produs.price} RON</td>
+                    <td>${totalRand} RON</td>
+                    <td><button class="btn-danger" onclick="stergeProdusDinCos('${key}')">Șterge</button></td>
+                </tr>
+            `;
+        }).join('');
+
+        document.getElementById('total').textContent = totalGeneral + ' RON';
+    }
+
+    function adaugaInCos() {
+        const cheie     = document.getElementById('produs').value;
+        const cantitate = parseInt(document.getElementById('cantitate').value);
+
+        if (cantitate < 1 || cantitate > 10) return;
+
+        const cos = getCos();
+        cos[cheie] = (cos[cheie] || 0) + cantitate;
+        saveCos(cos);
+        afiseazaCosul();
+    }
+
+    function stergeProdusDinCos(key) {
+        const cos = getCos();
+        delete cos[key];
+        saveCos(cos);
+        afiseazaCosul();
+    }
+
+    function golesteCosul() {
+        saveCos({});
+        afiseazaCosul();
+    }
+
+    function deconecteaza() {
+        StorageManager.clearSession();
+        window.location.href = 'login.html';
+    }
+
+    // Afișăm coșul la încărcare
+    afiseazaCosul();
+</script>
+</body>
+</html>

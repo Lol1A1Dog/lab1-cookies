@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Laborator 3 - Informații Cookies</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="light">
+<div class="container">
+
+    <nav>
+        <a href="index.html">Acasă</a>
+        <a href="preferences.html">Setări Preferințe</a>
+        <a href="cookies-info.html">Vizualizare Cookies</a>
+        <a href="login.html">Autentificare</a>
+    </nav>
+
+    <h1>Informații Cookies & Storage</h1>
+
+    <!-- COOKIES -->
+    <h2>Cookies</h2>
+    <p><strong>Valoare brută document.cookie:</strong></p>
+    <pre id="raw-cookies">-</pre>
+
+    <table>
+        <thead>
+            <tr><th>Nume</th><th>Valoare</th><th>Lungime</th><th>Acțiune</th></tr>
+        </thead>
+        <tbody id="tabel-cookies"></tbody>
+    </table>
+
+    <!-- LOCALSTORAGE -->
+    <h2>localStorage</h2>
+    <pre id="raw-local">-</pre>
+
+    <table>
+        <thead>
+            <tr><th>Cheie</th><th>Valoare</th><th>Dimensiune</th><th>Acțiune</th></tr>
+        </thead>
+        <tbody id="tabel-local"></tbody>
+    </table>
+
+    <!-- SESSIONSTORAGE -->
+    <h2>sessionStorage</h2>
+    <pre id="raw-session">-</pre>
+
+    <table>
+        <thead>
+            <tr><th>Cheie</th><th>Valoare</th><th>Dimensiune</th><th>Acțiune</th></tr>
+        </thead>
+        <tbody id="tabel-session"></tbody>
+    </table>
+
+    <!-- TABEL COMPARATIV -->
+    <h2>Comparație: Cookies vs localStorage vs sessionStorage</h2>
+    <table>
+        <thead>
+            <tr><th>Criteriu</th><th>Cookies</th><th>localStorage</th><th>sessionStorage</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Capacitate</td>
+                <td>~4 KB</td>
+                <td>~5-10 MB</td>
+                <td>~5-10 MB</td>
+            </tr>
+            <tr>
+                <td>Expirare</td>
+                <td>Setată manual</td>
+                <td>Niciodată (manual)</td>
+                <td>La închiderea tab-ului</td>
+            </tr>
+            <tr>
+                <td>Trimis la server?</td>
+                <td>✔ Da (automat)</td>
+                <td>✘ Nu</td>
+                <td>✘ Nu</td>
+            </tr>
+            <tr>
+                <td>Accesibil din</td>
+                <td>JS + Server</td>
+                <td>Doar JS (browser)</td>
+                <td>Doar JS (tab curent)</td>
+            </tr>
+        </tbody>
+    </table>
+
+</div>
+
+<script src="js/cookies.js"></script>
+<script src="js/storage.js"></script>
+<script>
+    // Aplicăm tema
+    document.body.className = CookieManager.get('theme') || 'light';
+
+    // Afișăm cookies
+    function afiseazaCookies() {
+        document.getElementById('raw-cookies').textContent = document.cookie || '(gol)';
+
+        const cookies = CookieManager.getAll();
+        const tbody = document.getElementById('tabel-cookies');
+        const keys = Object.keys(cookies);
+
+        if (keys.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4">Nu există cookies.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = keys.map(k => `
+            <tr>
+                <td>${k}</td>
+                <td>${cookies[k]}</td>
+                <td>${cookies[k].length} caractere</td>
+                <td><button class="btn-danger" onclick="stergeCookie('${k}')">Șterge</button></td>
+            </tr>
+        `).join('');
+    }
+
+    // Afișăm localStorage
+    function afiseazaLocal() {
+        const data = StorageManager.getAllLocal();
+        document.getElementById('raw-local').textContent = JSON.stringify(data, null, 2) || '(gol)';
+
+        const tbody = document.getElementById('tabel-local');
+        const keys = Object.keys(data);
+
+        if (keys.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4">localStorage este gol.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = keys.map(k => {
+            const val = JSON.stringify(data[k]);
+            return `
+                <tr>
+                    <td>${k}</td>
+                    <td>${val}</td>
+                    <td>${val.length} caractere</td>
+                    <td><button class="btn-danger" onclick="stergeLocal('${k}')">Șterge</button></td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // Afișăm sessionStorage
+    function afiseazaSession() {
+        const data = StorageManager.getAllSession();
+        document.getElementById('raw-session').textContent = JSON.stringify(data, null, 2) || '(gol)';
+
+        const tbody = document.getElementById('tabel-session');
+        const keys = Object.keys(data);
+
+        if (keys.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4">sessionStorage este gol.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = keys.map(k => {
+            const val = JSON.stringify(data[k]);
+            return `
+                <tr>
+                    <td>${k}</td>
+                    <td>${val}</td>
+                    <td>${val.length} caractere</td>
+                    <td><button class="btn-danger" onclick="stergeSession('${k}')">Șterge</button></td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function stergeCookie(name) {
+        CookieManager.delete(name);
+        location.reload();
+    }
+
+    function stergeLocal(key) {
+        StorageManager.removeLocal(key);
+        location.reload();
+    }
+
+    function stergeSession(key) {
+        StorageManager.removeSession(key);
+        location.reload();
+    }
+
+    // Rulăm
+    afiseazaCookies();
+    afiseazaLocal();
+    afiseazaSession();
+</script>
+</body>
+</html>

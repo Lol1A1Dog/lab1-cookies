@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Laborator 3 - Preferințe</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="light">
+<div class="container">
+
+    <nav>
+        <a href="index.html">Acasă</a>
+        <a href="preferences.html">Setări Preferințe</a>
+        <a href="cookies-info.html">Vizualizare Cookies</a>
+        <a href="login.html">Autentificare</a>
+    </nav>
+
+    <h1>Setări Preferințe</h1>
+
+    <div id="mesaj"></div>
+
+    <div class="card">
+        <div class="form-group">
+            <label for="username">Nume utilizator</label>
+            <input type="text" id="username" placeholder="Introduceți numele dvs.">
+        </div>
+
+        <div class="form-group">
+            <label for="theme">Temă</label>
+            <select id="theme">
+                <option value="light">Luminos</option>
+                <option value="dark">Întunecat</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="language">Limbă</label>
+            <select id="language">
+                <option value="ro">Română</option>
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="font-size">Dimensiune font</label>
+            <select id="font-size">
+                <option value="14">14px</option>
+                <option value="16">16px</option>
+                <option value="18">18px</option>
+                <option value="20">20px</option>
+            </select>
+        </div>
+
+        <button class="btn-primary" onclick="salveazaPreferinte()">Salvează Preferințele</button>
+    </div>
+
+</div>
+
+<script src="js/cookies.js"></script>
+<script src="js/storage.js"></script>
+<script>
+    // Aplicăm tema curentă
+    const temaActuala = CookieManager.get('theme') || 'light';
+    document.body.className = temaActuala;
+
+    // Pre-populăm formularul cu valorile salvate
+    document.getElementById('username').value = CookieManager.get('username') || '';
+    document.getElementById('theme').value = CookieManager.get('theme') || 'light';
+    document.getElementById('language').value = StorageManager.getLocal('language') || 'ro';
+    document.getElementById('font-size').value = StorageManager.getLocal('fontSize') || '16';
+
+    // Salvăm preferințele
+    function salveazaPreferinte() {
+        const username = document.getElementById('username').value.trim();
+        const theme    = document.getElementById('theme').value;
+        const language = document.getElementById('language').value;
+        const fontSize = document.getElementById('font-size').value;
+
+        // Salvăm în cookie
+        if (username) CookieManager.set('username', username);
+        CookieManager.set('theme', theme);
+
+        // Salvăm în localStorage
+        StorageManager.setLocal('language', language);
+        StorageManager.setLocal('fontSize', fontSize);
+
+        // Aplicăm tema imediat
+        document.body.className = theme;
+
+        // Afișăm mesaj de succes
+        const mesaj = document.getElementById('mesaj');
+        mesaj.innerHTML = '<div class="alert-success">✔ Preferințele au fost salvate!</div>';
+
+        // Redirecționăm după 1.5 secunde
+        setTimeout(function() {
+            window.location.href = 'index.html';
+        }, 1500);
+    }
+</script>
+</body>
+</html>
